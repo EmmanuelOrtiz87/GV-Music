@@ -23,3 +23,7 @@ rusqlite = { version = "0.32", features = ["bundled"] }
 
 [features]
 custom-protocol = ["tauri/custom-protocol"]
+
+# GTK 3 requires glib 0.18. Backport gtk-rs-core #1343 (RUSTSEC-2024-0429).
+[patch.crates-io]
+glib = { path = "backports/glib" }
