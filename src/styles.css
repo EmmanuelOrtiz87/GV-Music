@@ -1,5 +1,6 @@
 @import "./design/shell.css";
 @import "./design/tokens.css";
+@import "./gv-interactions.css";
 
 /*
  * Gentle Music — estilos de app (todo con tokens --gv-* para que el tema
@@ -766,3 +767,5 @@ audio { display: none; }
   border-radius: var(--gv-radius-sm);
   background: color-mix(in srgb, var(--gv-bg-elevated) 70%, transparent);
 }
+
+.library-link { display: inline-flex; gap: 8px; align-items: center; justify-content: center; }

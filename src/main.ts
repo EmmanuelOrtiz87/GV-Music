@@ -2137,6 +2137,8 @@ function showToast(message: string, tone: "success" | "error" | "info" = "info")
   const toast = document.querySelector<HTMLElement>("#app-toast");
   if (!toast) return;
   window.clearTimeout(toastTimer);
+  toast.setAttribute("role", tone === "error" ? "alert" : "status");
+  toast.setAttribute("aria-live", tone === "error" ? "assertive" : "polite");
   toast.textContent = message;
   toast.dataset.tone = tone;
   toast.hidden = false;
@@ -2247,14 +2249,14 @@ function buildShellHtml(): string {
       <div class="gv-topbar-inner">
         <div class="gv-brand">
           <img
-            src="/assets/brand/gentle-vanguard/v2/raster/official/gv-icon-official.png"
+            src="/logo.svg"
             alt=""
             class="gv-brand-logo"
             width="32"
             height="32"
           />
           <span class="gv-brand-wordmark">Gentle<span>Vanguard</span></span>
-          <span class="gv-shell-context"><small>Gentle Music</small></span>
+          <span class="gv-shell-context"><small>GV Music</small></span>
         </div>
         <button class="gv-shell-menu" data-action="toggle-shell-nav" aria-label="${t("nav.menu")}" aria-expanded="false"><span></span></button>
         <nav class="gv-view-tabs gv-collapsible" aria-label="${t("nav.aria")}">
@@ -2298,7 +2300,7 @@ function buildShellHtml(): string {
           </div>
           <section class="hero-card">
             <div class="hero-art"><span class="art-orbit orbit-one"></span><span class="art-orbit orbit-two"></span><span class="art-note">${icon(Music2)}</span></div>
-            <div class="hero-copy"><p class="eyebrow cyan">${t("home.heroEyebrow")}</p><h2>${t("home.heroTitle")}</h2><p>${t("home.heroCopy")}</p><button class="play-button large" data-view-target="library">${icon(CirclePlus)} ${t("home.addMusic")}</button></div>
+            <div class="hero-copy"><p class="eyebrow cyan">${t("home.heroEyebrow")}</p><h2>${t("home.heroTitle")}</h2><p>${t("home.heroCopy")}</p><button class="primary-button library-link" data-view-target="library">${icon(CirclePlus)} ${t("home.addMusic")}</button></div>
             <div class="hero-meta"><span id="home-library-count">0 ${t("home.tracks")}</span><span>·</span><span>${t("home.noDemos")}</span></div>
           </section>
           <section class="synth-card">
