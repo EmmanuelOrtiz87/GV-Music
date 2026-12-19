@@ -706,7 +706,7 @@ audio { display: none; }
   font-size: 11.5px; color: var(--gv-text-secondary);
 }
 @media (max-width: 760px) {
-  .synth-card { grid-template-columns: 1fr; }
+  .synth-card { grid-template-columns: minmax(0, 1fr); }
   .synth-mix-slider { max-width: none; }
 }
 
@@ -744,6 +744,11 @@ audio { display: none; }
   background: var(--gv-bg-elevated);
   color: var(--gv-text);
   font-family: var(--gv-font-body);
+}
+@media (max-width: 389px) {
+  .synth-card { padding: 18px 14px; }
+  .synth-composer-mood-form { flex-direction: column; }
+  .synth-composer-mood-form input { flex: none; width: 100%; }
 }
 .composer-presets {
   display: flex;
