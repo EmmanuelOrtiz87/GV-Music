@@ -86,6 +86,7 @@ const STRINGS: Record<Locale, Record<string, string>> = {
     "nav.settings": "Conexiones",
     "nav.aria": "Secciones de Gentle Music",
     "nav.menu": "Abrir navegación",
+    "nav.closeMenu": "Cerrar navegación",
     "aria.lang": "Idioma",
     "aria.theme": "Cambiar tema",
     "theme.toLight": "Activar tema claro",
@@ -378,6 +379,7 @@ const STRINGS: Record<Locale, Record<string, string>> = {
     "nav.settings": "Connections",
     "nav.aria": "Gentle Music sections",
     "nav.menu": "Open navigation",
+    "nav.closeMenu": "Close navigation",
     "aria.lang": "Language",
     "aria.theme": "Toggle theme",
     "theme.toLight": "Switch to light theme",
@@ -670,6 +672,7 @@ const STRINGS: Record<Locale, Record<string, string>> = {
     "nav.settings": "Conexões",
     "nav.aria": "Seções do Gentle Music",
     "nav.menu": "Abrir navegação",
+    "nav.closeMenu": "Fechar navegação",
     "aria.lang": "Idioma",
     "aria.theme": "Alternar tema",
     "theme.toLight": "Ativar tema claro",
@@ -3863,7 +3866,9 @@ document.addEventListener("click", async (event) => {
   if (nav?.dataset.view) {
     showView(nav.dataset.view);
     document.querySelector(".gv-view-tabs")?.classList.remove("is-open");
-    document.querySelector("[data-action='toggle-shell-nav']")?.setAttribute("aria-expanded", "false");
+    const menu = document.querySelector("[data-action='toggle-shell-nav']");
+    menu?.setAttribute("aria-expanded", "false");
+    menu?.setAttribute("aria-label", t("nav.menu"));
     if (nav.dataset.view === "search" && !document.querySelector("#catalog-list .library-row")) void searchPublicCatalog("ambient");
     return;
   }
@@ -3872,6 +3877,7 @@ document.addEventListener("click", async (event) => {
     const tabs = document.querySelector<HTMLElement>(".gv-view-tabs")!;
     const open = tabs.classList.toggle("is-open");
     menu.setAttribute("aria-expanded", String(open));
+    menu.setAttribute("aria-label", t(open ? "nav.closeMenu" : "nav.menu"));
     return;
   }
 
