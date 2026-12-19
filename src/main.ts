@@ -223,6 +223,7 @@ const STRINGS: Record<Locale, Record<string, string>> = {
     "prov.modeUnavailable": "Requiere acuerdo/API oficial",
     "prov.connected": "Conectado",
     "prov.configured": "Configurado",
+    "prov.noKey": "Sin clave",
     "prov.disconnected": "No conectado",
     "prov.clientIdRequired": "Client ID requerido",
     "prov.tokenRequired": "Token requerido",
@@ -514,6 +515,7 @@ const STRINGS: Record<Locale, Record<string, string>> = {
     "prov.modeUnavailable": "Requires official agreement/API",
     "prov.connected": "Connected",
     "prov.configured": "Configured",
+    "prov.noKey": "No key needed",
     "prov.disconnected": "Not connected",
     "prov.clientIdRequired": "Client ID required",
     "prov.tokenRequired": "Token required",
@@ -803,6 +805,7 @@ const STRINGS: Record<Locale, Record<string, string>> = {
     "prov.modeUnavailable": "Requer acordo/API oficial",
     "prov.connected": "Conectado",
     "prov.configured": "Configurado",
+    "prov.noKey": "Sem chave",
     "prov.disconnected": "Não conectado",
     "prov.clientIdRequired": "Client ID obrigatório",
     "prov.tokenRequired": "Token obrigatório",
@@ -956,6 +959,7 @@ const PROVIDER_NOTE_I18N: Record<Locale, Record<string, string>> = {
     "wikimedia-commons": "Solo archivos con licencia identificable en la ficha de Commons.",
     openverse: "Agregador oficial de audio Creative Commons (Jamendo, FMA y más). Sin registro: 200 búsquedas/día.",
     "radio-browser": "Directorio comunitario de estaciones de radio en vivo con streams públicos; sin registro.",
+    "spotify-podcasts": "Pegá el enlace de un programa o episodio para escucharlo en el reproductor oficial de Spotify.",
     youtube: "Requiere el reproductor oficial de YouTube; no se extrae ni descarga audio.",
     "internet-archive": "Búsqueda y archivos públicos; cada ítem requiere revisión de derechos.",
     jamendo: "Requiere client_id oficial y respeta la licencia Creative Commons de cada pista.",
@@ -965,6 +969,7 @@ const PROVIDER_NOTE_I18N: Record<Locale, Record<string, string>> = {
     "wikimedia-commons": "Only files with an identifiable license on the Commons sheet.",
     openverse: "Official Creative Commons audio aggregator (Jamendo, FMA and more). No signup: 200 searches/day.",
     "radio-browser": "Community directory of live radio stations with public streams; no signup.",
+    "spotify-podcasts": "Paste a show or episode link to listen in the official Spotify player.",
     youtube: "Requires YouTube's official player; no audio is extracted or downloaded.",
     "internet-archive": "Public search and files; each item needs a rights review.",
     jamendo: "Requires an official client_id and respects each track's Creative Commons license.",
@@ -974,6 +979,7 @@ const PROVIDER_NOTE_I18N: Record<Locale, Record<string, string>> = {
     "wikimedia-commons": "Só arquivos com licença identificável na ficha do Commons.",
     openverse: "Agregador oficial de áudio Creative Commons (Jamendo, FMA e mais). Sem registro: 200 buscas/dia.",
     "radio-browser": "Diretório comunitário de estações de rádio ao vivo com streams públicos; sem registro.",
+    "spotify-podcasts": "Cole o link de um programa ou episódio para ouvir no reprodutor oficial do Spotify.",
     youtube: "Requer o reprodutor oficial do YouTube; nenhum áudio é extraído ou baixado.",
     "internet-archive": "Busca e arquivos públicos; cada ítem exige revisão de direitos.",
     jamendo: "Requer client_id oficial e respeita a licença Creative Commons de cada faixa.",
@@ -2752,6 +2758,7 @@ function renderProviders(): void {
       "wikimedia-commons": "Wikimedia Commons",
       openverse: "Openverse (CC)",
       "radio-browser": "Radio Browser",
+      "spotify-podcasts": "Spotify Podcasts",
       youtube: "YouTube",
       "internet-archive": "Internet Archive",
       jamendo: "Jamendo",
@@ -2761,13 +2768,14 @@ function renderProviders(): void {
       "wikimedia-commons": "https://commons.wikimedia.org/",
       openverse: "https://api.openverse.org/",
       "radio-browser": "https://www.radio-browser.info/",
+      "spotify-podcasts": "https://open.spotify.com/",
       youtube: "https://www.youtube.com/",
       "internet-archive": "https://archive.org/",
       jamendo: "https://developer.jamendo.com/v3.0",
       "epidemic-sound": "https://www.epidemicsound.com/",
     };
     // Proveedores públicos sin configuración: solo enlace oficial.
-    const noConfig = policy.providerId === "openverse" || policy.providerId === "radio-browser";
+    const noConfig = ["openverse", "radio-browser", "spotify-podcasts"].includes(policy.providerId);
     const unavailable = policy.playbackMode === "unavailable";
     const epidemicConfigured = policy.providerId === "epidemic-sound" && Boolean(getEpidemicToken());
     const effectiveStatus = policy.providerId === "epidemic-sound" && epidemicConfigured ? "configured" : status;
@@ -2785,8 +2793,8 @@ function renderProviders(): void {
           ? t("prov.configureClientId")
           : status === "connected" ? t("prov.unlink") : t("prov.configure");
     return `<article class="provider-card ${unavailable ? "is-unavailable" : ""}">
-      <div class="provider-icon">${policy.providerId === "youtube" ? icon(Youtube) : policy.providerId === "epidemic-sound" ? "ES" : policy.providerId === "jamendo" ? "J" : policy.providerId === "internet-archive" ? "IA" : policy.providerId === "openverse" ? "OV" : policy.providerId === "radio-browser" ? "FM" : "WC"}</div>
-      <div class="provider-copy"><div class="provider-title"><strong>${escapeHtml(labels[policy.providerId] ?? policy.providerId)}</strong><span class="connection-status status-${effectiveStatus}">${noConfig ? t("prov.configured") : effectiveStatusLabel}</span></div>
+      <div class="provider-icon">${policy.providerId === "youtube" ? icon(Youtube) : policy.providerId === "epidemic-sound" ? "ES" : policy.providerId === "jamendo" ? "J" : policy.providerId === "internet-archive" ? "IA" : policy.providerId === "openverse" ? "OV" : policy.providerId === "radio-browser" ? "FM" : policy.providerId === "spotify-podcasts" ? "SP" : "WC"}</div>
+      <div class="provider-copy"><div class="provider-title"><strong>${escapeHtml(labels[policy.providerId] ?? policy.providerId)}</strong><span class="connection-status status-${noConfig ? "configured" : effectiveStatus}">${noConfig ? t("prov.noKey") : effectiveStatusLabel}</span></div>
       <p>${escapeHtml(note)}</p><small>${policy.playbackMode === "official-embed" ? t("prov.modeEmbed") : policy.playbackMode === "official-stream" ? t("prov.modeStream") : t("prov.modeUnavailable")}</small></div>
       <div class="provider-actions"><a class="outline-button provider-link" href="${links[policy.providerId]}" target="_blank" rel="noreferrer">${t("prov.openSite")} ${icon(ExternalLink)}</a>${noConfig ? "" : policy.providerId === "epidemic-sound" || policy.providerId === "youtube" || policy.providerId === "jamendo" ? `<button class="primary-button" data-provider-connect="${policy.providerId}">${connectLabel}</button>` : unavailable ? "" : `<button class="primary-button" data-provider-connect="${policy.providerId}">${connectLabel}</button>`}</div>
     </article>`;
