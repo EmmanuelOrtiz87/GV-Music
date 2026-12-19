@@ -1,6 +1,6 @@
 {
   "name": "@gentle-vanguard/gv-music",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "private": true,
   "type": "module",
   "description": "Local-first native music library and player for Gentle-Vanguard",

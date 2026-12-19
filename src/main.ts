@@ -1,3 +1,4 @@
+import { version as appVersion } from "../package.json";
 import "./design/fonts.css";
 import "./styles.css";
 import './design/back-to-top';
@@ -2381,7 +2382,7 @@ function buildShellHtml(): string {
           <div class="provider-grid" id="provider-list"></div>
           <div class="settings-note"><strong>${t("set.noteTitle")}</strong><p>${t("set.noteBody")}</p></div>
         </section>
-        <footer class="gv-footer"><span class="gv-brand-wordmark">Gentle<span>Vanguard</span></span> · ${t("footer.tag")} — v0.2.0 · 2026 <span>·</span> ${t("footer.local")}</footer>
+        <footer class="gv-footer"><span class="gv-brand-wordmark">Gentle<span>Vanguard</span></span> · ${t("footer.tag")} — v${appVersion} · ${new Date().getFullYear()} <span>·</span> ${t("footer.local")}</footer>
       </div>
     </main>
 
