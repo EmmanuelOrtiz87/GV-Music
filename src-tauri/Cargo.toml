@@ -1,6 +1,6 @@
 [package]
 name = "gv-music"
-version = "0.2.2"
+version = "0.2.3"
 description = "Gentle-Vanguard local-first music library"
 authors = ["Gentle-Vanguard"]
 edition = "2021"

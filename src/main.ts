@@ -2268,7 +2268,7 @@ function buildShellHtml(): string {
         <div class="gv-system-state ready"><span></span>${t("shell.local")}</div>
         <div class="gv-shell-controls">
           <div class="gv-lang-dropdown">
-            <button class="gv-icon-btn" data-action="language" aria-label="${t("aria.lang")}" aria-haspopup="true" aria-expanded="false" title="${t("aria.lang")}">${icon(Languages)}</button>
+            <button class="gv-icon-btn gv-lang-dropdown-toggle" data-action="language" aria-label="${t("aria.lang")}" aria-haspopup="true" aria-expanded="false" title="${t("aria.lang")}">${icon(Languages)}</button>
             <div class="gv-lang-dropdown-menu" hidden>
               ${LOCALES.map((item) => `<button type="button" data-locale="${item.id}"><span>${item.flag}</span><span>${item.label}</span><span class="gv-lang-check">${item.id === locale ? "✓" : ""}</span></button>`).join("")}
             </div>
