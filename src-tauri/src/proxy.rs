@@ -36,7 +36,7 @@ fn env_value(name: &str) -> String {
 }
 
 fn masked(value: &str) -> String {
-    if value.len() <= 8 {
+    if !value.is_ascii() || value.len() <= 8 {
         "****".to_string()
     } else {
         format!("{}****{}", &value[..4], &value[value.len() - 4..])
@@ -345,4 +345,88 @@ fn urldecode(value: &str) -> String {
         }
     }
     String::from_utf8_lossy(&out).to_string()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn empty_state() -> ProxyState {
+        ProxyState {
+            epidemic_key: Mutex::default(),
+            youtube_key: Mutex::default(),
+        }
+    }
+
+    #[test]
+    fn environment_configuration_trims_whitespace() {
+        let state = ProxyState::from_env();
+        for key in [&state.youtube_key, &state.epidemic_key] {
+            let value = key.lock().unwrap();
+            assert!(value.as_str() == value.trim());
+        }
+    }
+
+    #[test]
+    fn loopback_service_returns_json_without_provider_keys() {
+        let base = start(Arc::new(empty_state()));
+        assert!(base.starts_with("http://127.0.0.1:"));
+        let response = ureq::get(&format!("{base}/health"))
+            .timeout(std::time::Duration::from_secs(3))
+            .call()
+            .unwrap();
+        assert_eq!(response.status(), 200);
+        let payload: Value = serde_json::from_str(&response.into_string().unwrap()).unwrap();
+        assert_eq!(payload, json!({"ok": true}));
+    }
+
+    #[test]
+    fn query_round_trips_unicode_and_reserved_characters() {
+        let text = "Álbum + rock & pop/100%";
+        assert_eq!(urldecode(&urlencode(text)), text);
+        assert_eq!(encode_query("a&b=c", "q"), "q=a%26b%3Dc");
+    }
+
+    #[test]
+    fn malformed_escapes_and_form_spaces_are_handled() {
+        assert_eq!(urldecode("a+b%2B%ZZ%"), "a b+%ZZ%");
+    }
+
+    #[test]
+    fn masking_handles_short_and_multibyte_input() {
+        for value in ["", "12345678", "abcé12345678"] {
+            assert_eq!(masked(value), "****");
+        }
+        assert_eq!(masked("1234middle5678"), "1234****5678");
+    }
+
+    #[test]
+    fn health_is_local_and_unknown_provider_is_rejected() {
+        let state = empty_state();
+        for (path, status) in [("/health", 200), ("/api/provider-config", 400)] {
+            assert_eq!(
+                route(&state, &Method::Get, path, &|_| String::new(), "")
+                    .status_code()
+                    .0,
+                status
+            );
+        }
+    }
+
+    #[test]
+    fn invalid_configuration_keeps_existing_key() {
+        let state = empty_state();
+        *state.epidemic_key.lock().unwrap() = "previous".into();
+        for body in ["{", "{}", r#"{"apiKey":"invalid"}"#] {
+            let response = route(
+                &state,
+                &Method::Post,
+                "/api/epidemic/configure",
+                &|_| String::new(),
+                body,
+            );
+            assert_eq!(response.status_code().0, 400);
+            assert_eq!(*state.epidemic_key.lock().unwrap(), "previous");
+        }
+    }
 }

@@ -1,18 +1,18 @@
 mod proxy;
 
-use std::{
-    path::PathBuf,
-    sync::{Arc, OnceLock},
-};
+// Unit tests run without a GUI. The Windows Common Controls manifest is
+// attached by Tauri to the app binary, not to Cargo's library test runner.
+#[cfg(not(test))]
+mod desktop;
+#[cfg(not(test))]
+pub use desktop::run;
 
 use rusqlite::{params, Connection};
-use tauri::{Manager, State};
-
-static PROXY_BASE: OnceLock<String> = OnceLock::new();
+use std::path::PathBuf;
 
 struct LibraryDb(PathBuf);
 
-fn open_library_db(state: &State<'_, LibraryDb>) -> Result<Connection, String> {
+fn open_library_db(state: &LibraryDb) -> Result<Connection, String> {
     let connection = Connection::open(&state.0).map_err(|error| error.to_string())?;
     connection
         .execute(
@@ -23,9 +23,8 @@ fn open_library_db(state: &State<'_, LibraryDb>) -> Result<Connection, String> {
     Ok(connection)
 }
 
-#[tauri::command]
-fn library_load(state: State<'_, LibraryDb>) -> Result<Option<String>, String> {
-    let connection = open_library_db(&state)?;
+fn load(state: &LibraryDb) -> Result<Option<String>, String> {
+    let connection = open_library_db(state)?;
     connection
         .query_row(
             "SELECT payload FROM library_state WHERE id = 1",
@@ -39,9 +38,8 @@ fn library_load(state: State<'_, LibraryDb>) -> Result<Option<String>, String> {
         })
 }
 
-#[tauri::command]
-fn library_save(payload: String, state: State<'_, LibraryDb>) -> Result<(), String> {
-    let connection = open_library_db(&state)?;
+fn save(state: &LibraryDb, payload: String) -> Result<(), String> {
+    let connection = open_library_db(state)?;
     connection
         .execute(
             "INSERT INTO library_state (id, payload, updated_at) VALUES (1, ?1, datetime('now')) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload, updated_at=excluded.updated_at",
@@ -51,39 +49,43 @@ fn library_save(payload: String, state: State<'_, LibraryDb>) -> Result<(), Stri
         .map_err(|error| error.to_string())
 }
 
-#[tauri::command]
-fn app_version() -> &'static str {
-    env!("CARGO_PKG_VERSION")
-}
+#[cfg(test)]
+mod tests {
+    use super::*;
 
-#[tauri::command]
-fn proxy_base_url() -> String {
-    PROXY_BASE.get().cloned().unwrap_or_default()
-}
+    #[test]
+    fn empty_database_has_no_saved_library() {
+        let db = LibraryDb(":memory:".into());
+        assert_eq!(load(&db).unwrap(), None);
+    }
 
-#[cfg_attr(mobile, tauri::mobile_entry_point)]
-pub fn run() {
-    // Local API-key proxy (P3-#28): loopback tiny_http server with an
-    // OS-assigned port; the frontend resolves it via `proxy_base_url`.
-    let state = Arc::new(proxy::ProxyState::from_env());
-    let base = proxy::start(state);
-    let _ = PROXY_BASE.set(base);
+    #[test]
+    fn saved_library_survives_reopening_and_is_replaced() {
+        let temp = std::env::temp_dir().join(format!(
+            "gv-music-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        std::fs::create_dir(&temp).unwrap();
+        let db = LibraryDb(temp.join("library.sqlite3"));
+        for payload in [r#"{"name":"L'été & música"}"#, r#"{"tracks":[]}"#] {
+            save(&db, payload.into()).unwrap();
+            assert_eq!(load(&db).unwrap().as_deref(), Some(payload));
+        }
+        let rows: i64 = open_library_db(&db)
+            .unwrap()
+            .query_row("SELECT COUNT(*) FROM library_state", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(rows, 1);
+        std::fs::remove_file(db.0).unwrap();
+        std::fs::remove_dir(temp).unwrap();
+    }
 
-    tauri::Builder::default()
-        .setup(|app| {
-            let data_dir = app.path().app_data_dir()?;
-            std::fs::create_dir_all(&data_dir)?;
-            app.manage(LibraryDb(data_dir.join("library.sqlite3")));
-            Ok(())
-        })
-        .plugin(tauri_plugin_dialog::init())
-        .plugin(tauri_plugin_fs::init())
-        .invoke_handler(tauri::generate_handler![
-            app_version,
-            proxy_base_url,
-            library_load,
-            library_save
-        ])
-        .run(tauri::generate_context!())
-        .expect("error while running Gentle Music");
+    #[test]
+    fn database_errors_are_not_empty_libraries() {
+        assert!(load(&LibraryDb(std::env::temp_dir())).is_err());
+    }
 }
