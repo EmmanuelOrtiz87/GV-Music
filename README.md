@@ -9,6 +9,10 @@ un archivo de audio.
 [**Descargar GV Music**](https://github.com/EmmanuelOrtiz87/GV-Music/releases/latest) ·
 [Instalación](#instalación) · [Primeros pasos](#primeros-pasos) · [Ayuda](#ayuda)
 
+Creá una lista para encontrar tus canciones cuando ya no estén en la cola de reproducción.
+
+**[Pasar de una cola temporal a una lista](docs/uso.md)**
+
 ## Instalación
 
 Abrí la versión publicada con una cuenta que tenga acceso al repositorio. En **Assets** elegí el

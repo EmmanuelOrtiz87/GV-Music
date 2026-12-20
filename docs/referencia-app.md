@@ -10,9 +10,9 @@ Versión declarada en package.json · 0.2.4
 
 ## Último ajuste registrado
 
-Primera referencia del contenido versionado.
+- Documentación · 2 (`README.md`, `uso.md`)
 
-Árbol de referencia · d9c44515f54bfb59
+Árbol de referencia · 27f6dc614ecea3ec
 
 ## Temas del manual
 
@@ -59,3 +59,7 @@ Son escenarios declarados. El resultado se comprueba al ejecutar las pruebas.
 - `cada mood produce un .mid con bytes y tamaño razonable`
 
 Se muestran 15 de 80 entradas.
+
+## Documentos relacionados
+
+- [uso](uso.md)
