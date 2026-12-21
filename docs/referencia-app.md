@@ -10,9 +10,10 @@ Versión declarada en package.json · 0.2.4
 
 ## Último ajuste registrado
 
-- Documentación · 1 (`README.md`)
+- Documentación · 2 (`README.md`, `desktop-dark.png`)
+- Otros componentes · 1 (`cover.png`)
 
-Árbol de referencia · 95a51bc2e751898e
+Árbol de referencia · 3bbe5536383df928
 
 ## Temas del manual
 
@@ -20,6 +21,7 @@ Versión declarada en package.json · 0.2.4
 - `Ejecutar desde el código`
 - `Instalación`
 - `Primeros pasos`
+- `Recorrido visual`
 
 ## Comandos del proyecto
 

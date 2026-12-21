@@ -1,13 +1,14 @@
 # GV Music
 
-![GV Music](cover.png)
+![GentleVanguard · GV Music · Tu biblioteca local, tus listas, radio y compositor](cover.png)
 
 Armá una lista para una sesión de trabajo, escuchá radio o probá una idea en el compositor. GV Music
 reúne esas tareas en un reproductor que podés usar con tu propia colección. Para empezar alcanza con
 un archivo de audio.
 
 [**Descargar GV Music**](https://github.com/EmmanuelOrtiz87/GV-Music/releases/latest) ·
-[Instalación](#instalación) · [Primeros pasos](#primeros-pasos) · [Ayuda](#ayuda)
+[Instalación](#instalación) · [Primeros pasos](#primeros-pasos) ·
+[Recorrido visual](#recorrido-visual) · [Ayuda](#ayuda)
 
 Creá una lista para encontrar tus canciones cuando ya no estén en la cola de reproducción.
 
@@ -31,6 +32,10 @@ archivo de tu plataforma. Para usar la aplicación no necesitás clonar el códi
 3. Si querés recuperar esa selección mañana, creá una lista, poné un nombre y agregá las pistas.
 4. Para explorar otras fuentes, abrí la radio o el catálogo de un proveedor. Estas opciones
    necesitan Internet y algunas requieren una clave propia.
+
+## Recorrido visual
+
+![Vista de escritorio de GV Music con biblioteca local, listas y compositor](docs/screenshots/desktop-dark.png)
 
 ## Ayuda
 
