@@ -49,7 +49,7 @@ archivo de tu plataforma. Para usar la aplicación no necesitás clonar el códi
 En PowerShell, desde la carpeta de descargas, reemplazá el nombre del archivo por el que bajaste.
 
 ```powershell
-Get-FileHash .\GV-Music-0.2.2-Windows-x64.exe -Algorithm SHA256
+Get-FileHash .\GV-Music-0.2.4-Windows-x64.exe -Algorithm SHA256
 ```
 
 Compará todos los caracteres con `SHA256-instaladores-Music.txt` de esa misma versión. Si difieren,

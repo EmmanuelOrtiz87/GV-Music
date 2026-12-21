@@ -10,9 +10,9 @@ Versión declarada en package.json · 0.2.4
 
 ## Último ajuste registrado
 
-- Documentación · 2 (`README.md`, `uso.md`)
+- Documentación · 1 (`README.md`)
 
-Árbol de referencia · 27f6dc614ecea3ec
+Árbol de referencia · 95a51bc2e751898e
 
 ## Temas del manual
 
